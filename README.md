@@ -6,11 +6,47 @@ job list to Upstash Redis, so everyone who opens the URL sees the same
 live data — no Claude artifact involved.
 
 ## What's in here
-- `index.html` — the app (same design as before), now talking to `/api/jobs`
-  instead of Claude's artifact storage.
+- `index.html` — the app, now gated behind a login screen. Talks to
+  `/api/jobs` for row data and `/api/auth` for login/logout/user management.
 - `api/jobs.js` — serverless function: `GET` returns all rows, `PUT` saves
-  the full row list.
+  the full row list. Requires a valid session token.
+- `api/auth.js` — login, logout, and account management (create/list/delete
+  users). Creating accounts is restricted to the super admin.
+- `lib/auth.js` — shared helpers: password hashing, session tokens, the
+  bootstrap super admin.
 - `package.json` — the one dependency (`@upstash/redis`).
+
+## Login & accounts
+There's now a login screen — nobody can view or edit the log without an
+account. Three roles:
+
+- **Super admin** — the only role that can create or remove accounts (staff
+  or admin), via the "Manage Users" button. Can also edit/delete/lock/unlock
+  any row, same as admin.
+- **Admin** — full edit/delete access to every row, including ones staff
+  have locked. Cannot manage accounts.
+- **Staff** — can view every row and add new rows. While a row they added
+  is still unlocked they can keep editing it; once they hit **Save** on
+  that row (or an admin locks it), the row becomes read-only for them —
+  only an admin/super admin can change it after that. Staff can't delete
+  rows, and any row that already existed before their session is locked to
+  them by default.
+
+Admins and the super admin see a small 🔒/🔓 button on each row to lock or
+unlock it manually — e.g. to let a staff member fix something they already
+saved.
+
+The first time the app runs (empty user list), it auto-creates one super
+admin account so you have a way in:
+- Username: `admin`, Password: `admin123` — **unless** you set the
+  `SUPERADMIN_USER` / `SUPERADMIN_PASS` env vars in Vercel before first
+  run, in which case those are used instead (recommended).
+
+Sessions last 7 days and are stored in the same Redis database, as
+`jo-session:<token>` keys with a TTL. Users are stored under the
+`jo-users` key. Passwords are hashed with `scrypt` + a per-user random
+salt — never stored in plain text. The staff lock/unlock rules are
+enforced server-side in `api/jobs.js`, not just hidden in the UI.
 
 ## Deploy steps
 
@@ -46,9 +82,10 @@ That's it — your live URL will be something like
 saved in Upstash, visible to anyone with the link, immediately.
 
 ## Notes
-- There's no login/access control — anyone with the URL can view and edit
-  every row. Add Vercel's password protection (Project → Settings →
-  Deployment Protection) if that matters to you.
 - All rows live under a single Redis key (`job-orders`), matching how the
   data was stored in the Claude artifact — so it's a straight swap, not a
   schema change.
+- This is a lightweight auth setup suited to a small internal team (a
+  handful of named accounts), not a full identity system — no password
+  reset flow, no email verification. For anything more sensitive, layer
+  Vercel's Deployment Protection on top too.

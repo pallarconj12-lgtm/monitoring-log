@@ -244,10 +244,109 @@
   }
   .chip .n{font-weight:700;color:var(--text);}
   .chip .led-dot{width:7px;height:7px;border-radius:50%;}
+
+  /* ---------- login screen ---------- */
+  .login-wrap{
+    max-width:380px;margin:80px auto;
+  }
+  .login-board{
+    position:relative;
+    background:var(--panel);
+    border:1.5px solid var(--blue);
+    border-radius:2px;
+    padding:30px 28px 26px;
+    box-shadow:0 10px 26px rgba(19,35,57,.08);
+  }
+  .login-board h1{font-size:19px;margin:0 0 3px;}
+  .login-board .dept{font-size:11px;color:var(--blue);letter-spacing:.14em;text-transform:uppercase;font-weight:600;margin-bottom:20px;}
+  .field{margin-bottom:14px;}
+  .field label{display:block;font-size:10px;color:var(--blue);text-transform:uppercase;letter-spacing:.1em;font-weight:600;margin-bottom:5px;}
+  .field input, .field select{
+    width:100%;border:1px solid var(--line);background:var(--panel-2);
+    padding:10px 10px;border-radius:3px;font-size:14px;font-family:var(--display);color:var(--text);
+  }
+  .field input:focus, .field select:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(27,83,166,.12);}
+  .login-board .btn.primary{width:100%;padding:11px;font-size:12px;margin-top:4px;}
+  .form-error{color:var(--red);font-size:12px;margin:0 0 12px;min-height:14px;}
+  .login-hint{font-size:10.5px;color:var(--text-dim);margin-top:16px;line-height:1.5;}
+
+  /* ---------- top user bar ---------- */
+  .userbar{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap;}
+  .userbar .who{font-size:11.5px;color:var(--text-dim);}
+  .userbar .who b{color:var(--text);}
+  .role-tag{
+    font-size:9.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+    border:1px solid var(--blue);color:var(--blue);border-radius:3px;padding:2px 6px;
+  }
+  .userbar .spacer{flex:1;}
+
+  /* ---------- users modal ---------- */
+  .modal-overlay{
+    position:fixed;inset:0;background:rgba(19,35,57,.45);
+    display:flex;align-items:center;justify-content:center;padding:20px;z-index:50;
+  }
+  .modal{
+    background:var(--panel);border:1.5px solid var(--blue);border-radius:2px;
+    max-width:520px;width:100%;max-height:85vh;overflow:auto;padding:22px 22px 18px;
+  }
+  .modal h2{font-size:16px;margin:0 0 14px;}
+  .modal .close-x{float:right;background:none;border:none;font-size:16px;cursor:pointer;color:var(--text-dim);}
+  .add-user-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;margin-bottom:16px;padding-bottom:16px;border-bottom:1px dashed var(--line);}
+  .add-user-row .field{margin-bottom:0;flex:1;min-width:120px;}
+  .add-user-row select{padding:10px 6px;}
+  .users-list{width:100%;border-collapse:collapse;font-size:12.5px;}
+  .users-list th{text-align:left;padding:6px 6px;font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--text-dim);border-bottom:1px solid var(--line);}
+  .users-list td{padding:7px 6px;border-bottom:1px dashed var(--line);}
+  .users-list .del-user{background:none;border:none;color:#9cadc4;cursor:pointer;font-size:13px;}
+  .users-list .del-user:hover{color:var(--red);}
+  .hidden{display:none !important;}
+
+  /* ---------- locked rows / staff actions ---------- */
+  tr.row-locked{background:var(--panel-2);}
+  td input:disabled, td select:disabled{
+    color:var(--text-dim);
+    cursor:default;
+    background:transparent;
+  }
+  .row-actions{display:flex;gap:4px;align-items:center;}
+  .lock-toggle-btn{background:none;border:none;cursor:pointer;font-size:13px;padding:2px 5px;border-radius:3px;color:#9cadc4;}
+  .lock-toggle-btn:hover{background:var(--panel-2);}
+  .lock-indicator{font-size:12px;color:#9cadc4;}
+  .save-row-btn{
+    border:1.5px solid var(--green);color:var(--green);background:#fff;
+    padding:5px 10px;border-radius:3px;font-size:10.5px;font-weight:700;
+    letter-spacing:.03em;text-transform:uppercase;cursor:pointer;white-space:nowrap;
+  }
+  .save-row-btn:hover{background:#eafbf3;}
 </style>
 </head>
 <body>
-<div class="wrap">
+
+<!-- ================= LOGIN SCREEN ================= -->
+<div class="login-wrap" id="loginScreen">
+  <div class="login-board">
+    <span class="crop cr-tl"></span><span class="crop cr-tr"></span>
+    <span class="crop cr-bl"></span><span class="crop cr-br"></span>
+    <h1>Job Order Log</h1>
+    <div class="dept">Sign In</div>
+    <form id="loginForm">
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="loginUser" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="loginPass" autocomplete="current-password" required />
+      </div>
+      <p class="form-error" id="loginError"></p>
+      <button type="submit" class="btn primary">Sign In</button>
+    </form>
+    <div class="login-hint">Accounts are created by the super admin. If this is a fresh deploy, sign in with the bootstrap super admin credentials (default <b>admin</b> / <b>admin123</b> unless overridden by env vars).</div>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div class="wrap hidden" id="appWrap">
 <div class="board">
   <span class="crop cr-tl"></span><span class="crop cr-tr"></span>
   <span class="crop cr-bl"></span><span class="crop cr-br"></span>
@@ -258,6 +357,13 @@
       <div class="dept">Production Tracking</div>
     </div>
     <div class="rev-stamp"><span class="pulse"></span>Rev: Live · Cloud Synced</div>
+  </div>
+
+  <div class="userbar">
+    <div class="who">Signed in as <b id="whoName"></b> <span class="role-tag" id="whoRole"></span></div>
+    <div class="spacer"></div>
+    <button class="btn" id="manageUsersBtn">Manage Users</button>
+    <button class="btn" id="logoutBtn">Log Out</button>
   </div>
 
   <div class="toolbar">
@@ -301,6 +407,37 @@
 </div>
 </div>
 
+<!-- ================= MANAGE USERS MODAL ================= -->
+<div class="modal-overlay hidden" id="usersModal">
+  <div class="modal">
+    <button class="close-x" id="closeUsersModal">✕</button>
+    <h2>Manage Users</h2>
+    <div class="add-user-row">
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="newUser" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="newPass" autocomplete="new-password" />
+      </div>
+      <div class="field" style="max-width:110px;">
+        <label>Role</label>
+        <select id="newRole">
+          <option value="staff" selected>Staff</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <button class="btn primary" id="createUserBtn" style="padding:10px 14px;">+ Add</button>
+    </div>
+    <p class="form-error" id="usersError"></p>
+    <table class="users-list">
+      <thead><tr><th>Username</th><th>Role</th><th>Added By</th><th></th></tr></thead>
+      <tbody id="usersTbody"></tbody>
+    </table>
+  </div>
+</div>
+
 <datalist id="materialOptions">
   <option value="Cooltex 140gsm">
   <option value="Cooltex 170gsm">
@@ -338,6 +475,170 @@ let rows = [];
 let deleteConfirmId = null;
 let saveTimer = null;
 
+// ---------- auth state ----------
+let authToken = localStorage.getItem('jo_token') || '';
+let authUser = localStorage.getItem('jo_user') || '';
+let authRole = localStorage.getItem('jo_role') || '';
+
+function roleLabel(role){
+  if(role === 'super_admin') return 'Super Admin';
+  if(role === 'admin') return 'Admin';
+  return 'Staff';
+}
+
+function canEditAnything(){
+  return authRole === 'admin' || authRole === 'super_admin';
+}
+
+function rowEditable(r){
+  if(canEditAnything()) return true;
+  return r.locked === false; // staff: only their still-unlocked rows
+}
+
+function setSession(token, username, role){
+  authToken = token; authUser = username; authRole = role;
+  localStorage.setItem('jo_token', token);
+  localStorage.setItem('jo_user', username);
+  localStorage.setItem('jo_role', role);
+}
+
+function clearSession(){
+  authToken = ''; authUser = ''; authRole = '';
+  localStorage.removeItem('jo_token');
+  localStorage.removeItem('jo_user');
+  localStorage.removeItem('jo_role');
+}
+
+function showLogin(){
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('appWrap').classList.add('hidden');
+}
+
+function showApp(){
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appWrap').classList.remove('hidden');
+  document.getElementById('whoName').textContent = authUser;
+  document.getElementById('whoRole').textContent = roleLabel(authRole);
+  document.getElementById('manageUsersBtn').classList.toggle('hidden', authRole !== 'super_admin');
+  loadRows();
+}
+
+// Wrapper around fetch that attaches the auth token and bounces to the
+// login screen if the session is missing/expired.
+async function apiFetch(url, options){
+  options = options || {};
+  options.headers = Object.assign({}, options.headers, {
+    'Authorization': 'Bearer ' + authToken,
+  });
+  const res = await fetch(url, options);
+  if (res.status === 401){
+    clearSession();
+    showLogin();
+  }
+  return res;
+}
+
+document.getElementById('loginForm').addEventListener('submit', async (e)=>{
+  e.preventDefault();
+  const username = document.getElementById('loginUser').value.trim();
+  const password = document.getElementById('loginPass').value;
+  const errEl = document.getElementById('loginError');
+  errEl.textContent = '';
+  try{
+    const res = await fetch('/api/auth', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ action:'login', username, password })
+    });
+    const data = await res.json();
+    if(!res.ok){
+      errEl.textContent = data.error || 'Login failed';
+      return;
+    }
+    setSession(data.token, data.username, data.role);
+    document.getElementById('loginPass').value = '';
+    showApp();
+  }catch(err){
+    errEl.textContent = 'Could not reach the server. Try again.';
+  }
+});
+
+document.getElementById('logoutBtn').addEventListener('click', async ()=>{
+  try{ await apiFetch('/api/auth', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ action:'logout' }) }); }catch(e){}
+  clearSession();
+  showLogin();
+});
+
+// ---------- manage users (super admin only) ----------
+async function loadUsers(){
+  const errEl = document.getElementById('usersError');
+  errEl.textContent = '';
+  try{
+    const res = await apiFetch('/api/auth');
+    const data = await res.json();
+    if(!res.ok){
+      errEl.textContent = data.error || 'Could not load users';
+      return;
+    }
+    const tbody = document.getElementById('usersTbody');
+    tbody.innerHTML = data.users.map(u => `
+      <tr>
+        <td>${escapeHtml(u.username)}</td>
+        <td>${roleLabel(u.role)}</td>
+        <td>${escapeHtml(u.createdBy || '')}</td>
+        <td>${u.username === authUser ? '' : `<button class="del-user" data-del-user="${escapeHtml(u.username)}">✕</button>`}</td>
+      </tr>`).join('');
+    tbody.querySelectorAll('[data-del-user]').forEach(btn=>{
+      btn.addEventListener('click', async ()=>{
+        const username = btn.dataset.delUser;
+        if(!confirm(`Remove account "${username}"?`)) return;
+        const res2 = await apiFetch('/api/auth', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ action:'delete-user', username })
+        });
+        const data2 = await res2.json();
+        if(!res2.ok){ errEl.textContent = data2.error || 'Could not remove user'; return; }
+        loadUsers();
+      });
+    });
+  }catch(err){
+    errEl.textContent = 'Could not reach the server.';
+  }
+}
+
+document.getElementById('manageUsersBtn').addEventListener('click', ()=>{
+  document.getElementById('usersModal').classList.remove('hidden');
+  loadUsers();
+});
+document.getElementById('closeUsersModal').addEventListener('click', ()=>{
+  document.getElementById('usersModal').classList.add('hidden');
+});
+document.getElementById('usersModal').addEventListener('click', (e)=>{
+  if(e.target.id === 'usersModal') document.getElementById('usersModal').classList.add('hidden');
+});
+document.getElementById('createUserBtn').addEventListener('click', async ()=>{
+  const errEl = document.getElementById('usersError');
+  errEl.textContent = '';
+  const username = document.getElementById('newUser').value.trim();
+  const password = document.getElementById('newPass').value;
+  const role = document.getElementById('newRole').value;
+  if(!username || !password){ errEl.textContent = 'Username and password required'; return; }
+  try{
+    const res = await apiFetch('/api/auth', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ action:'create-user', username, password, role })
+    });
+    const data = await res.json();
+    if(!res.ok){ errEl.textContent = data.error || 'Could not create user'; return; }
+    document.getElementById('newUser').value = '';
+    document.getElementById('newPass').value = '';
+    document.getElementById('newRole').value = 'staff';
+    loadUsers();
+  }catch(err){
+    errEl.textContent = 'Could not reach the server.';
+  }
+});
+
 function uid(){ return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 
 function nextJoNo(){
@@ -354,7 +655,8 @@ function nextJoNo(){
 
 async function loadRows(){
   try{
-    const res = await fetch('/api/jobs');
+    const res = await apiFetch('/api/jobs');
+    if(res.status === 401) return; // apiFetch already sent us back to login
     const data = await res.json();
     rows = data.rows || [];
   }catch(e){
@@ -365,7 +667,7 @@ async function loadRows(){
 
 async function saveRows(){
   try{
-    await fetch('/api/jobs', {
+    await apiFetch('/api/jobs', {
       method:'PUT',
       headers:{'Content-Type':'application/json'},
       body: JSON.stringify({ rows })
@@ -395,7 +697,8 @@ function addRow(){
     id: uid(),
     date:'', jo_no: nextJoNo(), client:'', description:'',
     qty:'', material:'', status:'',
-    artist:'', machine:'', icc_profile:'', due_date:'', remarks:''
+    artist:'', machine:'', icc_profile:'', due_date:'', remarks:'',
+    locked: false, createdBy: authUser
   };
   rows.unshift(row);
   scheduleSave();
@@ -403,8 +706,31 @@ function addRow(){
 }
 
 function deleteRow(id){
+  if(!canEditAnything()) return; // staff never has a delete button, but guard anyway
   rows = rows.filter(r=>r.id!==id);
   scheduleSave();
+  render();
+}
+
+// Staff use this to finalize a row they just filled in — it locks the row
+// so only an admin/super admin can edit it from here on.
+function saveAndLockRow(id){
+  const row = rows.find(r=>r.id===id);
+  if(!row) return;
+  row.locked = true;
+  clearTimeout(saveTimer);
+  saveRows();
+  render();
+}
+
+// Admin/super admin only — lock or unlock a row.
+function toggleLock(id, lock){
+  if(!canEditAnything()) return;
+  const row = rows.find(r=>r.id===id);
+  if(!row) return;
+  row.locked = lock;
+  clearTimeout(saveTimer);
+  saveRows();
   render();
 }
 
@@ -469,31 +795,45 @@ function render(){
   attachRowHandlers();
 }
 
+function actionsHtml(r, isConfirming){
+  if(isConfirming){
+    return `<div class="del-confirm"><span>Delete?</span><button class="yes" data-confirm-yes>Yes</button><button class="no" data-confirm-no>No</button></div>`;
+  }
+  if(authRole === 'staff'){
+    if(r.locked === false){
+      return `<button class="btn save-row-btn" data-save-row>Save</button>`;
+    }
+    return `<span class="lock-indicator" title="Locked — ask an admin to edit">🔒</span>`;
+  }
+  // admin / super_admin
+  const lockBtn = r.locked === false
+    ? `<button class="lock-toggle-btn" data-lock-row title="Lock this row">🔒</button>`
+    : `<button class="lock-toggle-btn" data-unlock-row title="Unlock this row">🔓</button>`;
+  return `<div class="row-actions"><button class="del-btn" data-del>✕</button>${lockBtn}</div>`;
+}
+
 function rowHtml(r){
   const isConfirming = deleteConfirmId === r.id;
+  const dis = rowEditable(r) ? '' : 'disabled';
   return `
-  <tr data-id="${r.id}">
-    <td><input type="date" data-field="date" value="${escapeHtml(r.date)}"></td>
-    <td class="jo-no"><input type="text" data-field="jo_no" value="${escapeHtml(r.jo_no)}" style="width:90px"></td>
-    <td><input type="text" data-field="client" value="${escapeHtml(r.client)}" list="clientOptions" placeholder="—"></td>
-    <td class="desc-col"><input type="text" data-field="description" value="${escapeHtml(r.description)}" placeholder="—"></td>
-    <td class="qty-col"><input type="number" data-field="qty" value="${escapeHtml(r.qty)}"></td>
-    <td><input type="text" data-field="material" value="${escapeHtml(r.material)}" list="materialOptions" placeholder="—"></td>
+  <tr data-id="${r.id}" class="${dis ? 'row-locked' : ''}">
+    <td><input type="date" data-field="date" value="${escapeHtml(r.date)}" ${dis}></td>
+    <td class="jo-no"><input type="text" data-field="jo_no" value="${escapeHtml(r.jo_no)}" style="width:90px" ${dis}></td>
+    <td><input type="text" data-field="client" value="${escapeHtml(r.client)}" list="clientOptions" placeholder="—" ${dis}></td>
+    <td class="desc-col"><input type="text" data-field="description" value="${escapeHtml(r.description)}" placeholder="—" ${dis}></td>
+    <td class="qty-col"><input type="number" data-field="qty" value="${escapeHtml(r.qty)}" ${dis}></td>
+    <td><input type="text" data-field="material" value="${escapeHtml(r.material)}" list="materialOptions" placeholder="—" ${dis}></td>
     <td>
-      <select data-field="status" class="status-select ${statusClass(r.status)}">
+      <select data-field="status" class="status-select ${statusClass(r.status)}" ${dis}>
         ${STATUS_OPTIONS.map(o=>`<option value="${o.v}" ${o.v===r.status?'selected':''}>${o.label}</option>`).join('')}
       </select>
     </td>
-    <td><input type="text" data-field="artist" value="${escapeHtml(r.artist)}" list="artistOptions" placeholder="—"></td>
-    <td><input type="text" data-field="machine" value="${escapeHtml(r.machine)}" list="machineOptions" placeholder="—"></td>
-    <td><input type="text" data-field="icc_profile" value="${escapeHtml(r.icc_profile)}" list="iccOptions" placeholder="—"></td>
-    <td><input type="date" data-field="due_date" value="${escapeHtml(r.due_date)}"></td>
-    <td><input type="text" data-field="remarks" value="${escapeHtml(r.remarks)}" placeholder="—"></td>
-    <td>
-      ${isConfirming
-        ? `<div class="del-confirm"><span>Delete?</span><button class="yes" data-confirm-yes>Yes</button><button class="no" data-confirm-no>No</button></div>`
-        : `<button class="del-btn" data-del>✕</button>`}
-    </td>
+    <td><input type="text" data-field="artist" value="${escapeHtml(r.artist)}" list="artistOptions" placeholder="—" ${dis}></td>
+    <td><input type="text" data-field="machine" value="${escapeHtml(r.machine)}" list="machineOptions" placeholder="—" ${dis}></td>
+    <td><input type="text" data-field="icc_profile" value="${escapeHtml(r.icc_profile)}" list="iccOptions" placeholder="—" ${dis}></td>
+    <td><input type="date" data-field="due_date" value="${escapeHtml(r.due_date)}" ${dis}></td>
+    <td><input type="text" data-field="remarks" value="${escapeHtml(r.remarks)}" placeholder="—" ${dis}></td>
+    <td>${actionsHtml(r, isConfirming)}</td>
   </tr>`;
 }
 
@@ -523,6 +863,12 @@ function attachRowHandlers(){
       deleteConfirmId = null;
       render();
     });
+    const saveRowBtn = tr.querySelector('[data-save-row]');
+    if(saveRowBtn) saveRowBtn.addEventListener('click', ()=> saveAndLockRow(id));
+    const lockBtn = tr.querySelector('[data-lock-row]');
+    if(lockBtn) lockBtn.addEventListener('click', ()=> toggleLock(id, true));
+    const unlockBtn = tr.querySelector('[data-unlock-row]');
+    if(unlockBtn) unlockBtn.addEventListener('click', ()=> toggleLock(id, false));
   });
 }
 
@@ -559,6 +905,7 @@ document.getElementById('exportBtn').addEventListener('click', exportCsv);
 document.getElementById('addBtn').addEventListener('click', addRow);
 
 setInterval(()=>{
+  if(!authToken) return;
   const active = document.activeElement;
   const insideTable = active && active.closest && active.closest('#tbody');
   if(!insideTable && !deleteConfirmId){
@@ -566,7 +913,12 @@ setInterval(()=>{
   }
 }, 12000);
 
-loadRows();
+// ---------- boot ----------
+if(authToken){
+  showApp();
+}else{
+  showLogin();
+}
 </script>
 </body>
 </html>
