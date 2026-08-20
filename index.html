@@ -465,11 +465,13 @@
 const STATUS_OPTIONS = [
   {v:'', label:'—', color:'var(--text-dim)'},
   {v:'for_print', label:'For Print', color:'var(--blue)'},
-  {v:'for_heat', label:'For Heat', color:'var(--orange)'},
+  {v:'for_heat', label:'For Heatpress', color:'var(--orange)'},
   {v:'printed', label:'Printed', color:'var(--green)'},
   {v:'done', label:'Done', color:'var(--slate)'},
   {v:'cancelled', label:'Cancelled', color:'var(--red)'},
 ];
+
+const ARTIST_OPTIONS = ['', 'BOGZ', 'HANNAH'];
 
 let rows = [];
 let deleteConfirmId = null;
@@ -828,7 +830,11 @@ function rowHtml(r){
         ${STATUS_OPTIONS.map(o=>`<option value="${o.v}" ${o.v===r.status?'selected':''}>${o.label}</option>`).join('')}
       </select>
     </td>
-    <td><input type="text" data-field="artist" value="${escapeHtml(r.artist)}" list="artistOptions" placeholder="—" ${dis}></td>
+    <td>
+      <select data-field="artist" ${dis}>
+        ${(ARTIST_OPTIONS.includes(r.artist) ? ARTIST_OPTIONS : [r.artist, ...ARTIST_OPTIONS]).map(a=>`<option value="${escapeHtml(a)}" ${a===r.artist?'selected':''}>${a===''?'—':escapeHtml(a)}</option>`).join('')}
+      </select>
+    </td>
     <td><input type="text" data-field="machine" value="${escapeHtml(r.machine)}" list="machineOptions" placeholder="—" ${dis}></td>
     <td><input type="text" data-field="icc_profile" value="${escapeHtml(r.icc_profile)}" list="iccOptions" placeholder="—" ${dis}></td>
     <td><input type="date" data-field="due_date" value="${escapeHtml(r.due_date)}" ${dis}></td>
