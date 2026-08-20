@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Job Order Log</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#eef3fa;
+    --panel:#ffffff;
+    --panel-2:#f2f6fc;
+    --line:#c9d9ee;
+    --text:#132339;
+    --text-dim:#5b7091;
+    --mono:'Roboto', -apple-system, sans-serif;
+    --display:'Roboto', -apple-system, sans-serif;
+    --blue:#1b53a6;
+    --orange:#c96a12;
+    --green:#127a4e;
+    --slate:#5b6470;
+    --red:#c22f2f;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:
+      linear-gradient(var(--bg) 0 0),
+      repeating-linear-gradient(0deg, rgba(27,83,166,.06) 0 1px, transparent 1px 28px),
+      repeating-linear-gradient(90deg, rgba(27,83,166,.06) 0 1px, transparent 1px 28px);
+    color:var(--text);
+    font-family:var(--display);
+    padding:26px 18px 40px;
+  }
+  .wrap{max-width:1440px;margin:0 auto;}
+
+  .board{
+    position:relative;
+    background:var(--panel);
+    border:1.5px solid var(--blue);
+    border-radius:2px;
+    padding:24px 24px 18px;
+    box-shadow:0 10px 26px rgba(19,35,57,.08);
+  }
+  .crop{position:absolute;width:16px;height:16px;}
+  .crop::before,.crop::after{content:'';position:absolute;background:var(--blue);}
+  .crop::before{width:16px;height:2px;}
+  .crop::after{width:2px;height:16px;}
+  .cr-tl{top:-1px;left:-1px;} .cr-tl::before,.cr-tl::after{top:0;left:0;}
+  .cr-tr{top:-1px;right:-1px;} .cr-tr::before{top:0;right:0;} .cr-tr::after{top:0;right:0;}
+  .cr-bl{bottom:-1px;left:-1px;} .cr-bl::before{bottom:0;left:0;} .cr-bl::after{bottom:0;left:0;}
+  .cr-br{bottom:-1px;right:-1px;} .cr-br::before{bottom:0;right:0;} .cr-br::after{bottom:0;right:0;}
+
+  /* ---------- header / title block ---------- */
+  .titlebar{
+    display:flex;
+    align-items:flex-end;
+    justify-content:space-between;
+    gap:16px;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+    padding-bottom:12px;
+    border-bottom:2px solid var(--blue);
+  }
+  .titlebar::after{content:'';display:block;}
+  .title-block h1{
+    font-family:var(--display);
+    font-weight:700;
+    letter-spacing:.01em;
+    font-size:23px;
+    margin:0;
+    color:var(--text);
+  }
+  .title-block .dept{
+    font-size:11px;
+    color:var(--blue);
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    margin-top:3px;
+    font-weight:600;
+  }
+  .rev-stamp{
+    border:1.5px solid var(--blue);
+    color:var(--blue);
+    font-size:10.5px;
+    font-weight:700;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    padding:5px 10px;
+    display:flex;
+    align-items:center;
+    gap:7px;
+    border-radius:2px;
+  }
+  .pulse{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--green);
+    box-shadow:0 0 6px 2px rgba(18,122,78,.4);
+    animation:blink 2.4s ease-in-out infinite;
+  }
+  @keyframes blink{0%,100%{opacity:1;}50%{opacity:.3;}}
+
+  /* ---------- toolbar ---------- */
+  .toolbar{
+    display:flex;
+    gap:8px;
+    align-items:center;
+    flex-wrap:wrap;
+    margin-bottom:14px;
+  }
+  .toolbar input[type=text], .toolbar input[type=date]{
+    border:1px solid var(--line);
+    background:var(--panel-2);
+    padding:9px 10px;
+    border-radius:3px;
+    font-size:13px;
+    font-family:var(--display);
+    color:var(--text);
+  }
+  .toolbar input::placeholder{color:var(--text-dim);}
+  .toolbar input[type=text]{flex:1;min-width:200px;}
+  .toolbar input:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(27,83,166,.12);}
+  .toolbar label{font-size:10px;color:var(--blue);text-transform:uppercase;letter-spacing:.1em;margin-right:2px;font-weight:600;}
+  .btn{
+    border:1.5px solid var(--blue);
+    background:#fff;
+    padding:8px 13px;
+    border-radius:3px;
+    font-size:11.5px;
+    font-family:var(--display);
+    font-weight:600;
+    letter-spacing:.03em;
+    text-transform:uppercase;
+    cursor:pointer;
+    color:var(--blue);
+    white-space:nowrap;
+  }
+  .btn:hover{background:var(--panel-2);}
+  .btn:active{transform:translateY(1px);}
+  .btn.primary{
+    background:var(--blue);
+    border-color:var(--blue);
+    color:#fff;
+  }
+  .btn.primary:hover{background:#154184;}
+
+  /* ---------- table ---------- */
+  .table-scroll{
+    overflow-x:auto;
+    border:1px solid var(--line);
+    background:var(--panel);
+  }
+  table{border-collapse:collapse;width:100%;font-size:13px;min-width:1180px;}
+  thead th{
+    background:var(--blue);
+    color:#eef3fa;
+    text-align:left;
+    padding:10px 9px;
+    font-size:10.5px;
+    letter-spacing:.07em;
+    text-transform:uppercase;
+    font-weight:700;
+    position:sticky;
+    top:0;
+    white-space:nowrap;
+    border-bottom:2px solid var(--text);
+    border-top:1px solid var(--line);
+  }
+  tbody td{
+    border-bottom:1px dashed var(--line);
+    padding:5px 7px;
+    vertical-align:middle;
+  }
+  tbody tr:hover{background:var(--panel-2);}
+  td input, td select{
+    border:1px solid transparent;
+    background:transparent;
+    font-size:13px;
+    font-family:var(--display);
+    padding:6px 6px;
+    border-radius:3px;
+    width:100%;
+    color:var(--text);
+  }
+  td input:hover, td select:hover{border-color:var(--line);}
+  td input:focus, td select:focus{
+    outline:none;
+    border-color:var(--blue);
+    background:#fff;
+  }
+  td input[type=number]{text-align:right;}
+  .jo-no input{font-weight:700;color:var(--text);}
+  .qty-col{width:70px;}
+  .desc-col{min-width:180px;}
+
+  .status-select{
+    font-weight:700;
+    font-size:11px;
+    letter-spacing:.02em;
+    border-radius:3px;
+    padding:6px 6px;
+    cursor:pointer;
+    background:var(--panel-2);
+  }
+  .st-for_print{color:var(--blue);border-left:3px solid var(--blue) !important;}
+  .st-for_heat{color:var(--orange);border-left:3px solid var(--orange) !important;}
+  .st-printed{color:var(--green);border-left:3px solid var(--green) !important;}
+  .st-done{color:var(--slate);border-left:3px solid var(--slate) !important;}
+  .st-cancelled{color:var(--red);border-left:3px solid var(--red) !important;}
+  .st-blank{color:var(--text-dim);}
+
+  .del-btn{
+    background:none;border:none;color:#9cadc4;cursor:pointer;font-size:14px;padding:2px 6px;border-radius:3px;
+  }
+  .del-btn:hover{background:#fbe0e0;color:var(--red);}
+  .del-confirm{display:flex;gap:4px;align-items:center;white-space:nowrap;font-size:10.5px;}
+  .del-confirm button{border:none;border-radius:3px;font-size:10px;padding:4px 7px;cursor:pointer;font-family:var(--display);text-transform:uppercase;}
+  .del-confirm .yes{background:var(--red);color:#fff;}
+  .del-confirm .no{background:var(--line);color:var(--text);}
+
+  .empty{padding:44px;text-align:center;color:var(--text-dim);font-size:13px;}
+
+  /* ---------- footer / status summary ---------- */
+  .footer{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-top:14px;
+    flex-wrap:wrap;
+    gap:10px;
+  }
+  .footer .note{font-size:11px;color:var(--text-dim);}
+  .summary{display:flex;gap:8px;flex-wrap:wrap;}
+  .chip{
+    display:flex;align-items:center;gap:6px;
+    background:var(--panel-2);
+    border:1px dashed var(--line);
+    padding:5px 10px;
+    border-radius:3px;
+    font-size:11px;
+    letter-spacing:.02em;
+  }
+  .chip .n{font-weight:700;color:var(--text);}
+  .chip .led-dot{width:7px;height:7px;border-radius:50%;}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="board">
+  <span class="crop cr-tl"></span><span class="crop cr-tr"></span>
+  <span class="crop cr-bl"></span><span class="crop cr-br"></span>
+
+  <div class="titlebar">
+    <div class="title-block">
+      <h1>Job Order Log</h1>
+      <div class="dept">Production Tracking</div>
+    </div>
+    <div class="rev-stamp"><span class="pulse"></span>Rev: Live · Cloud Synced</div>
+  </div>
+
+  <div class="toolbar">
+    <input type="text" id="search" placeholder="Search by job # or client…" />
+    <label>Date</label>
+    <input type="date" id="dateFilter" />
+    <button class="btn" id="clearFilter">Clear</button>
+    <button class="btn" id="refreshBtn">↻ Refresh</button>
+    <button class="btn" id="exportBtn">⇩ Export CSV</button>
+    <button class="btn primary" id="addBtn">+ Add Row</button>
+  </div>
+
+  <div class="table-scroll">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>J.O. No</th>
+          <th>Client Name</th>
+          <th>Description</th>
+          <th>Qty</th>
+          <th>Material</th>
+          <th>Status</th>
+          <th>Artist</th>
+          <th>Machine</th>
+          <th>ICC Profile</th>
+          <th>Due Date</th>
+          <th>Remarks</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+    </table>
+    <div class="empty" id="emptyState" style="display:none;">No job orders match your search.</div>
+  </div>
+
+  <div class="footer">
+    <div class="note" id="basedOn"></div>
+    <div class="summary" id="statusSummary"></div>
+  </div>
+</div>
+</div>
+
+<datalist id="materialOptions">
+  <option value="Cooltex 140gsm">
+  <option value="Cooltex 170gsm">
+  <option value="Cooltex 200gsm">
+  <option value="Cotton Combed 180gsm">
+  <option value="Cotton Combed 240gsm">
+  <option value="DTF Film">
+  <option value="Sublimation Paper">
+  <option value="Vinyl Sticker">
+  <option value="Double Square">
+</datalist>
+<datalist id="machineOptions">
+  <option value="Mimaki TS-100">
+  <option value="MiMAKI TS-55">
+</datalist>
+<datalist id="iccOptions">
+  <option value="BPX">
+  <option value="Mardam">
+  <option value="TS-100 ICC">
+</datalist>
+<datalist id="clientOptions"></datalist>
+<datalist id="artistOptions"></datalist>
+
+<script>
+const STATUS_OPTIONS = [
+  {v:'', label:'—', color:'var(--text-dim)'},
+  {v:'for_print', label:'For Print', color:'var(--blue)'},
+  {v:'for_heat', label:'For Heat', color:'var(--orange)'},
+  {v:'printed', label:'Printed', color:'var(--green)'},
+  {v:'done', label:'Done', color:'var(--slate)'},
+  {v:'cancelled', label:'Cancelled', color:'var(--red)'},
+];
+
+let rows = [];
+let deleteConfirmId = null;
+let saveTimer = null;
+
+function uid(){ return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+
+function nextJoNo(){
+  const year = new Date().getFullYear();
+  let max = 0;
+  rows.forEach(r=>{
+    const m = /^(\d{4})-(\d+)$/.exec((r.jo_no||'').trim());
+    if(m && Number(m[1]) === year){
+      max = Math.max(max, Number(m[2]));
+    }
+  });
+  return year + '-' + String(max+1).padStart(4,'0');
+}
+
+async function loadRows(){
+  try{
+    const res = await fetch('/api/jobs');
+    const data = await res.json();
+    rows = data.rows || [];
+  }catch(e){
+    console.error('load failed', e);
+  }
+  render();
+}
+
+async function saveRows(){
+  try{
+    await fetch('/api/jobs', {
+      method:'PUT',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ rows })
+    });
+  }catch(e){
+    console.error('save failed', e);
+  }
+}
+
+function scheduleSave(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveRows, 300);
+}
+
+function updateField(id, field, value){
+  const row = rows.find(r=>r.id===id);
+  if(!row) return;
+  row[field] = value;
+  scheduleSave();
+  if(field==='date' || field==='status'){
+    renderFooterAndCount(currentFiltered());
+  }
+}
+
+function addRow(){
+  const row = {
+    id: uid(),
+    date:'', jo_no: nextJoNo(), client:'', description:'',
+    qty:'', material:'', status:'',
+    artist:'', machine:'', icc_profile:'', due_date:'', remarks:''
+  };
+  rows.unshift(row);
+  scheduleSave();
+  render();
+}
+
+function deleteRow(id){
+  rows = rows.filter(r=>r.id!==id);
+  scheduleSave();
+  render();
+}
+
+function currentFiltered(){
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const df = document.getElementById('dateFilter').value;
+  return rows.filter(r=>{
+    if(df && r.date !== df) return false;
+    if(q){
+      const hay = ((r.jo_no||'')+' '+(r.client||'')).toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function statusClass(v){
+  return v ? 'st-'+v : 'st-blank';
+}
+
+function fillDatalists(){
+  const clients = [...new Set(rows.map(r=>r.client).filter(Boolean))];
+  const artists = [...new Set(rows.map(r=>r.artist).filter(Boolean))];
+  document.getElementById('clientOptions').innerHTML = clients.map(c=>`<option value="${escapeHtml(c)}">`).join('');
+  document.getElementById('artistOptions').innerHTML = artists.map(a=>`<option value="${escapeHtml(a)}">`).join('');
+}
+
+function escapeHtml(s){
+  return String(s??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function renderFooterAndCount(filtered){
+  const allCount = rows.length;
+  const shown = filtered.length;
+  document.getElementById('basedOn').textContent = shown===allCount
+    ? `Based on all ${allCount} row${allCount===1?'':'s'}`
+    : `Based on ${shown} of ${allCount} rows (filtered)`;
+
+  const counts = {};
+  filtered.forEach(r=>{ const k = r.status||''; counts[k]=(counts[k]||0)+1; });
+  const chips = STATUS_OPTIONS.filter(o=>o.v!=='').map(o=>{
+    const n = counts[o.v]||0;
+    return `<div class="chip"><span class="led-dot" style="background:${o.color};box-shadow:0 0 5px ${o.color}"></span><span class="n">${n}</span> ${o.label}</div>`;
+  }).join('');
+  document.getElementById('statusSummary').innerHTML = chips;
+}
+
+function render(){
+  fillDatalists();
+  const filtered = currentFiltered();
+  const tbody = document.getElementById('tbody');
+  const emptyState = document.getElementById('emptyState');
+
+  if(filtered.length===0){
+    tbody.innerHTML = '';
+    emptyState.style.display = 'block';
+  } else {
+    emptyState.style.display = 'none';
+    tbody.innerHTML = filtered.map(r=>rowHtml(r)).join('');
+  }
+  renderFooterAndCount(filtered);
+  attachRowHandlers();
+}
+
+function rowHtml(r){
+  const isConfirming = deleteConfirmId === r.id;
+  return `
+  <tr data-id="${r.id}">
+    <td><input type="date" data-field="date" value="${escapeHtml(r.date)}"></td>
+    <td class="jo-no"><input type="text" data-field="jo_no" value="${escapeHtml(r.jo_no)}" style="width:90px"></td>
+    <td><input type="text" data-field="client" value="${escapeHtml(r.client)}" list="clientOptions" placeholder="—"></td>
+    <td class="desc-col"><input type="text" data-field="description" value="${escapeHtml(r.description)}" placeholder="—"></td>
+    <td class="qty-col"><input type="number" data-field="qty" value="${escapeHtml(r.qty)}"></td>
+    <td><input type="text" data-field="material" value="${escapeHtml(r.material)}" list="materialOptions" placeholder="—"></td>
+    <td>
+      <select data-field="status" class="status-select ${statusClass(r.status)}">
+        ${STATUS_OPTIONS.map(o=>`<option value="${o.v}" ${o.v===r.status?'selected':''}>${o.label}</option>`).join('')}
+      </select>
+    </td>
+    <td><input type="text" data-field="artist" value="${escapeHtml(r.artist)}" list="artistOptions" placeholder="—"></td>
+    <td><input type="text" data-field="machine" value="${escapeHtml(r.machine)}" list="machineOptions" placeholder="—"></td>
+    <td><input type="text" data-field="icc_profile" value="${escapeHtml(r.icc_profile)}" list="iccOptions" placeholder="—"></td>
+    <td><input type="date" data-field="due_date" value="${escapeHtml(r.due_date)}"></td>
+    <td><input type="text" data-field="remarks" value="${escapeHtml(r.remarks)}" placeholder="—"></td>
+    <td>
+      ${isConfirming
+        ? `<div class="del-confirm"><span>Delete?</span><button class="yes" data-confirm-yes>Yes</button><button class="no" data-confirm-no>No</button></div>`
+        : `<button class="del-btn" data-del>✕</button>`}
+    </td>
+  </tr>`;
+}
+
+function attachRowHandlers(){
+  document.querySelectorAll('#tbody tr').forEach(tr=>{
+    const id = tr.dataset.id;
+    tr.querySelectorAll('[data-field]').forEach(el=>{
+      el.addEventListener('change', ()=>{
+        updateField(id, el.dataset.field, el.value);
+        if(el.dataset.field==='status'){
+          el.className = 'status-select ' + statusClass(el.value);
+        }
+      });
+    });
+    const delBtn = tr.querySelector('[data-del]');
+    if(delBtn) delBtn.addEventListener('click', ()=>{
+      deleteConfirmId = id;
+      render();
+    });
+    const yesBtn = tr.querySelector('[data-confirm-yes]');
+    if(yesBtn) yesBtn.addEventListener('click', ()=>{
+      deleteConfirmId = null;
+      deleteRow(id);
+    });
+    const noBtn = tr.querySelector('[data-confirm-no]');
+    if(noBtn) noBtn.addEventListener('click', ()=>{
+      deleteConfirmId = null;
+      render();
+    });
+  });
+}
+
+function exportCsv(){
+  const headers = ['Date','J.O. No','Client Name','Description','Qty','Material','Status','Artist','Machine','ICC Profile','Due Date','Remarks'];
+  const filtered = currentFiltered();
+  const lines = [headers.join(',')];
+  filtered.forEach(r=>{
+    const statusLabel = (STATUS_OPTIONS.find(o=>o.v===r.status)||{}).label || '';
+    const vals = [r.date,r.jo_no,r.client,r.description,r.qty,r.material,statusLabel,r.artist,r.machine,r.icc_profile,r.due_date,r.remarks];
+    lines.push(vals.map(v=>{
+      const s = String(v??'');
+      return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+    }).join(','));
+  });
+  const blob = new Blob([lines.join('\n')], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'job-order-log.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById('search').addEventListener('input', ()=>render());
+document.getElementById('dateFilter').addEventListener('change', ()=>render());
+document.getElementById('clearFilter').addEventListener('click', ()=>{
+  document.getElementById('search').value='';
+  document.getElementById('dateFilter').value='';
+  render();
+});
+document.getElementById('refreshBtn').addEventListener('click', loadRows);
+document.getElementById('exportBtn').addEventListener('click', exportCsv);
+document.getElementById('addBtn').addEventListener('click', addRow);
+
+setInterval(()=>{
+  const active = document.activeElement;
+  const insideTable = active && active.closest && active.closest('#tbody');
+  if(!insideTable && !deleteConfirmId){
+    loadRows();
+  }
+}, 12000);
+
+loadRows();
+</script>
+</body>
+</html>
